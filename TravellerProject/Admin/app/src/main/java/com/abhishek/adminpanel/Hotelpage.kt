@@ -41,7 +41,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.abhishek.adminpanel.HotelData
-import com.abhishek.adminpanel.PlacesData
 import com.abhishek.adminpanel.R
 import com.google.firebase.Firebase
 import com.google.firebase.auth.auth
@@ -107,6 +106,11 @@ fun HotelsScreen() {
                             )
                             Text(
                                 text = HotelList[index].address.toString(),
+                                style = TextStyle(fontSize = 14.sp,
+                                    fontWeight = FontWeight.Bold),
+                            )
+                            Text(
+                                text = HotelList[index].Price.toString(),
                                 style = TextStyle(fontSize = 14.sp,
                                     fontWeight = FontWeight.Bold),
                             )

@@ -39,6 +39,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat.startActivity
+import androidx.core.view.WindowCompat.enableEdgeToEdge
 import com.google.firebase.Firebase
 import com.google.firebase.auth.auth
 

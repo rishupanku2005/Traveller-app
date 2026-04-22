@@ -8,5 +8,6 @@ data class HotelData(
     var passowrd : String? =null,
     var address : String? =null,
     var aadharNumber : String? =null,
+    var Price : String?= null,
     var isAdminAccept : Boolean = false
 )

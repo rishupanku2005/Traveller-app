@@ -7,6 +7,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -136,6 +137,7 @@ fun LoginPage(){
                                 } else {
                                     Toast.makeText(context,"Login Successfully", Toast.LENGTH_SHORT).show()
                                 }
+
                             }.addOnFailureListener {
                                 Toast.makeText(
                                     context,
@@ -153,10 +155,9 @@ fun LoginPage(){
                     containerColor =  colorResource(R.color.purple_700),
                 )
             ) {
-                Text("Sign in")
+                Text("Sign in",
+              )
             }
-
-
         }
     }
 }

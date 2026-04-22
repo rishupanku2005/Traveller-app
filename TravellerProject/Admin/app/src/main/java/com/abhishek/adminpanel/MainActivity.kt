@@ -57,15 +57,16 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.view.WindowCompat.enableEdgeToEdge
 import androidx.navigation.NavController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
-import com.abhishek.adminpanel.ui.theme.AdminPanelTheme
 import com.google.firebase.Firebase
 import com.google.firebase.auth.auth
 import com.google.firebase.firestore.firestore
+import kotlin.jvm.java
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -189,9 +190,16 @@ fun MainScreen(){
             composable("User"){
                 UserScreen()
             }
+            composable("city"){
+                CityScreen()
+            }
+            composable("Trip"){
+                TripScreen()
+            }
         }
     }
 }
+
 
 @Composable
 fun UserScreen() {
@@ -223,8 +231,6 @@ fun ProfileScreen() {
 
     }
 }
-
-
 
 @Composable
 fun HomeScreen(navController: NavController) {
@@ -271,6 +277,47 @@ fun HomeScreen(navController: NavController) {
                             fontWeight = FontWeight.Bold,)
                     }
                 }
+            Spacer(modifier = Modifier.width(10.dp))
+            Card(modifier = Modifier.fillMaxWidth().height(150.dp)
+                .padding(10.dp).clickable{
+                    navController.navigate("City")
+                }) {
+                Box(modifier = Modifier.fillMaxSize(),
+                    contentAlignment = Alignment.TopStart) {
+                    Image(painter = painterResource(R.drawable.cityimage),
+                        contentDescription = "",
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier.fillMaxSize())
+                    Text(" TOURIST PLACES",
+                        color = colorResource(R.color.white),
+                        fontSize = 22.sp,
+                        textAlign = TextAlign.Start,
+                        modifier = Modifier.padding(15.dp),
+                        fontWeight = FontWeight.Bold)
+
+                }
+            }
+            Spacer(modifier = Modifier.width(10.dp))
+            Card(modifier = Modifier.fillMaxWidth().height(150.dp)
+                .padding(10.dp).clickable{
+                    navController.navigate("Trip")
+                }) {
+                Box(modifier = Modifier.fillMaxSize(),
+                    contentAlignment = Alignment.TopStart) {
+                    Image(painter = painterResource(R.drawable.tripimage),
+                        contentDescription = "",
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier.fillMaxSize())
+
+                    Text("TRIP DETAIL'S",
+                        color = colorResource(R.color.white),
+                        fontSize = 22.sp,
+                        textAlign = TextAlign.Start,
+                        modifier = Modifier.padding(15.dp),
+                        fontWeight = FontWeight.Bold)
+
+                }
+            }
         }
     }
 }
