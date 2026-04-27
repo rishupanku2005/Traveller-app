@@ -110,7 +110,12 @@ fun HotelsScreen() {
                                     fontWeight = FontWeight.Bold),
                             )
                             Text(
-                                text = HotelList[index].Price.toString(),
+                                text = "City: ${HotelList[index].city.toString()}",
+                                style = TextStyle(fontSize = 14.sp,
+                                    fontWeight = FontWeight.Bold),
+                            )
+                            Text(
+                                text = "Price: ${HotelList[index].Price.toString()}",
                                 style = TextStyle(fontSize = 14.sp,
                                     fontWeight = FontWeight.Bold),
                             )

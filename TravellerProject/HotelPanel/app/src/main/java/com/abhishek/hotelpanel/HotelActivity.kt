@@ -57,6 +57,7 @@ fun HotelSignup(){
         var Address by remember { mutableStateOf("") }
         var Aadharnumber  by remember { mutableStateOf("") }
         var Prices  by remember { mutableStateOf("") }
+        var City by remember { mutableStateOf("") }
 
         val auth = Firebase.auth
         val db = Firebase.firestore
@@ -129,6 +130,20 @@ fun HotelSignup(){
             )
             Spacer(modifier = Modifier.height(10.dp))
             OutlinedTextField(
+                value = City,
+                onValueChange = {City = it},
+                singleLine = true,
+                maxLines = 1,
+                label = {
+                    Text("City")
+                },
+                modifier = Modifier.fillMaxWidth()
+                    .padding(
+                        10.dp
+                    )
+            )
+            Spacer(modifier = Modifier.height(10.dp))
+            OutlinedTextField(
                 value = Address,
                 onValueChange = {Address = it},
                 singleLine = true,
@@ -179,6 +194,8 @@ fun HotelSignup(){
                         Toast.makeText(context,"Enter Email", Toast.LENGTH_SHORT).show()
                     }else if (Password.isEmpty()){
                         Toast.makeText(context,"Enter Password", Toast.LENGTH_SHORT).show()
+                    }else if (City.isEmpty()){
+                        Toast.makeText(context,"Enter City", Toast.LENGTH_SHORT).show()
                     }else if (Address.isEmpty()){
                         Toast.makeText(context,"Enter Address", Toast.LENGTH_SHORT).show()
                     }else if (Aadharnumber.isEmpty()){
@@ -192,7 +209,7 @@ fun HotelSignup(){
                                 val entity = HotelData(
                                     id = auth.currentUser?.uid.toString(),
                                     hotelName = Hotelname, ownerName = Ownename, email = Email,
-                                    passowrd = Password, address = Address, aadharNumber = Aadharnumber, isAdminAccept = false, Price = Prices)
+                                    passowrd = Password, address = Address, aadharNumber = Aadharnumber, isAdminAccept = false, Price = Prices, city = City)
                                 db.collection("HotelData").document(auth.currentUser?.uid.toString()).set(entity).addOnCompleteListener {
                                     if (it.isSuccessful){
                                         Toast.makeText(context,"Registered Successfully", Toast.LENGTH_SHORT).show()

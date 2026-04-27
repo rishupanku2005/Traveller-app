@@ -212,7 +212,9 @@ fun AlertShowDialog(
 
                 Spacer(Modifier.height(5.dp))
                 Text(
-                    text = "Total Cost : ${PlaceList[selectedindex].total.toString()}"
+                    text = "Total Cost : ${PlaceList[selectedindex].total.toString()}",
+                    color = colorResource(R.color.DarlBlue),
+                    fontWeight = FontWeight.Bold
                 )
 
             }
@@ -284,21 +286,19 @@ fun ShowDialog(
     PlaceList: SnapshotStateList<TouristPlace>
 ) {
     var City by remember { mutableStateOf("") }
-    var TouristPlace by remember { mutableStateOf("") }
+    var TouristPlaceName by remember { mutableStateOf("") }
     var PlaceCost by remember { mutableStateOf("") }
     var Foodcost by remember { mutableStateOf("") }
-    val TotalCost = PlaceCost + Foodcost
 
     val context = LocalContext.current
-
     val DB  = Firebase.firestore
 
     LaunchedEffect(selectedindex) {
         if (selectedindex != -1) {
             City = PlaceList[selectedindex].cityName
-            PlaceCost = PlaceList[selectedindex].toruistPlaceCost.toInt().toString()
-            TouristPlace = PlaceList[selectedindex].toruistPlace
-            Foodcost = PlaceList[selectedindex].foodcost.toInt().toString()
+            PlaceCost = PlaceList[selectedindex].toruistPlaceCost
+            TouristPlaceName = PlaceList[selectedindex].toruistPlace
+            Foodcost = PlaceList[selectedindex].foodcost
         }
     }
     Dialog(
@@ -320,13 +320,15 @@ fun ShowDialog(
                         Text(
                             "ADD Tourist place",
                             fontSize = 20.sp,
-                            fontWeight = FontWeight.Bold
+                            fontWeight = FontWeight.Bold,
+                            color = colorResource(R.color.white)
                         )
                     }else{
                         Text(
                             "UPDATE Tourist place",
                             fontSize = 20.sp,
-                            fontWeight = FontWeight.Bold
+                            fontWeight = FontWeight.Bold,
+                            color = colorResource(R.color.white)
                         )
                     }
                     Spacer(Modifier.height(10.dp))
@@ -342,8 +344,8 @@ fun ShowDialog(
 
                     Spacer(Modifier.height(10.dp))
                     TextField(
-                        value = TouristPlace,
-                        onValueChange = {TouristPlace = it  },
+                        value = TouristPlaceName,
+                        onValueChange = {TouristPlaceName = it  },
                         placeholder = {
                             Text("Enter Tourist Place ")
                         },
@@ -378,14 +380,23 @@ fun ShowDialog(
                         onClick = {
                             if (City.isEmpty()){
                                 Toast.makeText(context,"Enter City", Toast.LENGTH_SHORT).show()
-                            }else if (TouristPlace.isEmpty()){
-                                Toast.makeText(context,"Enter FoodCost", Toast.LENGTH_SHORT).show()
-                            }else if (PlaceCost.toString().isEmpty()){
-                                Toast.makeText(context,"Enter CityCost", Toast.LENGTH_SHORT).show()
-                            }else if (Foodcost.toString().isEmpty()){
-                                Toast.makeText(context,"Enter CityCost", Toast.LENGTH_SHORT).show()
+                            }else if (TouristPlaceName.isEmpty()){
+                                Toast.makeText(context,"Enter Tourist Place Name", Toast.LENGTH_SHORT).show()
+                            }else if (PlaceCost.isEmpty()){
+                                Toast.makeText(context,"Enter Place Cost", Toast.LENGTH_SHORT).show()
+                            }else if (Foodcost.isEmpty()){
+                                Toast.makeText(context,"Enter Food Cost", Toast.LENGTH_SHORT).show()
                             }else {
-                                val entity = TouristPlace(cityName = City, toruistPlace = TouristPlace, toruistPlaceCost = PlaceCost, foodcost = Foodcost, total = TotalCost)
+                                val tCost = PlaceCost.toIntOrNull() ?: 0
+                                val fCost = Foodcost.toIntOrNull() ?: 0
+                                val totalVal = tCost + fCost
+                                val entity = TouristPlace(
+                                    cityName = City, 
+                                    toruistPlace = TouristPlaceName, 
+                                    toruistPlaceCost = PlaceCost, 
+                                    foodcost = Foodcost, 
+                                    total = totalVal.toString()
+                                )
                                 if (selectedindex == -1) {
                                     DB.collection("TouristPlace").add(entity)
                                     Toast.makeText(context, "Data Added Successfully", Toast.LENGTH_SHORT).show()
@@ -394,7 +405,7 @@ fun ShowDialog(
                                     entity.id = PlaceList[selectedindex].id.toString()
                                     DB.collection("TouristPlace")
                                         .document(PlaceList[selectedindex].id.toString()).set(entity)
-                                    Toast.makeText(context, "update Added Successfully", Toast.LENGTH_SHORT).show()
+                                    Toast.makeText(context, "Update Successful", Toast.LENGTH_SHORT).show()
                                     dismiss()
                                 }
                             }

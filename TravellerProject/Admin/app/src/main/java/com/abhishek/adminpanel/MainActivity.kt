@@ -188,7 +188,10 @@ fun MainScreen(){
                 HotelsScreen()
             }
             composable("User"){
-                UserScreen()
+                UserBudgetScreen()
+            }
+            composable("AdminUsers"){
+                AdminUsersScreen()
             }
             composable("city"){
                 CityScreen()
@@ -203,10 +206,7 @@ fun MainScreen(){
 
 @Composable
 fun UserScreen() {
-    Box(modifier = Modifier.fillMaxSize(),
-        contentAlignment = Alignment.Center) {
-        Text("user page")
-    }
+    UserBudgetScreen()
 }
 
 
@@ -239,8 +239,8 @@ fun HomeScreen(navController: NavController) {
         Column(modifier = Modifier.fillMaxSize()
             .padding(10.dp)) {
 
-                Card(modifier = Modifier.fillMaxWidth().height(150.dp)
-                    .padding(10.dp).clickable {
+                Card(modifier = Modifier.fillMaxWidth().height(120.dp)
+                    .padding(5.dp).clickable {
                         navController.navigate("hotels")
                     }
                 ) {
@@ -251,17 +251,18 @@ fun HomeScreen(navController: NavController) {
                            contentScale = ContentScale.Crop,
                            modifier = Modifier.fillMaxSize())
 
-                       Text("HOTELS",
-                           fontSize = 22.sp,
+                       Text("APPROVE HOTELS",
+                           color = colorResource(R.color.white),
+                           fontSize = 20.sp,
                            textAlign = TextAlign.Start,
-                           modifier = Modifier.padding(18.dp),
+                           modifier = Modifier.padding(15.dp),
                            fontWeight = FontWeight.Bold,)
                    }
                 }
-                Spacer(modifier = Modifier.width(10.dp))
-                Card(modifier = Modifier.fillMaxWidth().height(150.dp)
-                    .padding(10.dp).clickable{
-                        navController.navigate("User")
+                Spacer(modifier = Modifier.height(5.dp))
+                Card(modifier = Modifier.fillMaxWidth().height(120.dp)
+                    .padding(5.dp).clickable{
+                        navController.navigate("AdminUsers")
                     }) {
                     Box(modifier = Modifier.fillMaxSize(),
                         contentAlignment = Alignment.TopStart) {
@@ -270,17 +271,18 @@ fun HomeScreen(navController: NavController) {
                             contentScale = ContentScale.Crop,
                             modifier = Modifier.fillMaxSize())
 
-                        Text("USERS",
-                            fontSize = 22.sp,
+                        Text("USER LIST",
+                            color = colorResource(R.color.white),
+                            fontSize = 20.sp,
                             textAlign = TextAlign.Start,
                             modifier = Modifier.padding(15.dp),
                             fontWeight = FontWeight.Bold,)
                     }
                 }
-            Spacer(modifier = Modifier.width(10.dp))
-            Card(modifier = Modifier.fillMaxWidth().height(150.dp)
-                .padding(10.dp).clickable{
-                    navController.navigate("City")
+            Spacer(modifier = Modifier.height(5.dp))
+            Card(modifier = Modifier.fillMaxWidth().height(120.dp)
+                .padding(5.dp).clickable{
+                    navController.navigate("city")
                 }) {
                 Box(modifier = Modifier.fillMaxSize(),
                     contentAlignment = Alignment.TopStart) {
@@ -288,19 +290,19 @@ fun HomeScreen(navController: NavController) {
                         contentDescription = "",
                         contentScale = ContentScale.Crop,
                         modifier = Modifier.fillMaxSize())
-                    Text(" TOURIST PLACES",
+                    Text("MANAGE TOURIST PLACES",
                         color = colorResource(R.color.white),
-                        fontSize = 22.sp,
+                        fontSize = 20.sp,
                         textAlign = TextAlign.Start,
                         modifier = Modifier.padding(15.dp),
                         fontWeight = FontWeight.Bold)
 
                 }
             }
-            Spacer(modifier = Modifier.width(10.dp))
-            Card(modifier = Modifier.fillMaxWidth().height(150.dp)
-                .padding(10.dp).clickable{
-                    navController.navigate("Trip")
+            Spacer(modifier = Modifier.height(5.dp))
+            Card(modifier = Modifier.fillMaxWidth().height(120.dp)
+                .padding(5.dp).clickable{
+                    navController.navigate("User")
                 }) {
                 Box(modifier = Modifier.fillMaxSize(),
                     contentAlignment = Alignment.TopStart) {
@@ -309,9 +311,9 @@ fun HomeScreen(navController: NavController) {
                         contentScale = ContentScale.Crop,
                         modifier = Modifier.fillMaxSize())
 
-                    Text("TRIP DETAIL'S",
+                    Text("BUDGET PLANNER (USER PANEL)",
                         color = colorResource(R.color.white),
-                        fontSize = 22.sp,
+                        fontSize = 20.sp,
                         textAlign = TextAlign.Start,
                         modifier = Modifier.padding(15.dp),
                         fontWeight = FontWeight.Bold)
