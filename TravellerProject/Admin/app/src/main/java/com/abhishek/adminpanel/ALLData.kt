@@ -9,6 +9,7 @@ data class CityData(
 
 data class TouristPlace(
     var id : String? = "",
+    var image : String? =null,
     var cityName: String = "",
     var toruistPlace: String = "",
     var toruistPlaceCost:  String = "",

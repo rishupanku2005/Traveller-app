@@ -206,7 +206,7 @@ fun MainScreen(){
 
 @Composable
 fun UserScreen() {
-    UserBudgetScreen()
+//UserBudgetScreen()
 }
 
 
