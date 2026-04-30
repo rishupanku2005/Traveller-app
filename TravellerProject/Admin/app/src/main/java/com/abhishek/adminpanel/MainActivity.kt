@@ -118,6 +118,7 @@ fun MainScreen(){
 
                     Icon(Icons.Default.Home,
                         contentDescription = "",
+                        tint = colorResource(R.color.white),
                         modifier = Modifier.size(30.dp).clickable(
                             indication = null,
                             interactionSource = remember { MutableInteractionSource() }
