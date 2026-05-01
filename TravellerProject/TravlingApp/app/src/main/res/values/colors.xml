@@ -8,5 +8,6 @@
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
     <color name="SkyBlue">#1981BD</color>
+    <color name="DarkBlue">#0D47A1</color>
     <color name="Transparent">#5000FF80</color>
-</resources>
+</resources>

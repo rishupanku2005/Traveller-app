@@ -188,9 +188,6 @@ fun MainScreen(){
             composable("hotels"){
                 HotelsScreen()
             }
-            composable("User"){
-                UserBudgetScreen()
-            }
             composable("AdminUsers"){
                 AdminUsersScreen()
             }
@@ -292,27 +289,6 @@ fun HomeScreen(navController: NavController) {
                         contentScale = ContentScale.Crop,
                         modifier = Modifier.fillMaxSize())
                     Text("MANAGE TOURIST PLACES",
-                        color = colorResource(R.color.white),
-                        fontSize = 20.sp,
-                        textAlign = TextAlign.Start,
-                        modifier = Modifier.padding(15.dp),
-                        fontWeight = FontWeight.Bold)
-
-                }
-            }
-            Spacer(modifier = Modifier.height(5.dp))
-            Card(modifier = Modifier.fillMaxWidth().height(120.dp)
-                .padding(5.dp).clickable{
-                    navController.navigate("User")
-                }) {
-                Box(modifier = Modifier.fillMaxSize(),
-                    contentAlignment = Alignment.TopStart) {
-                    Image(painter = painterResource(R.drawable.tripimage),
-                        contentDescription = "",
-                        contentScale = ContentScale.Crop,
-                        modifier = Modifier.fillMaxSize())
-
-                    Text("BUDGET PLANNER (USER PANEL)",
                         color = colorResource(R.color.white),
                         fontSize = 20.sp,
                         textAlign = TextAlign.Start,

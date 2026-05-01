@@ -15,7 +15,18 @@ data class HotelData(
     var address : String? =null,
     var aadharNumber : String? =null,
     var Price : String?= null,
+    var city : String? = null,
     var isAdminAccept : Boolean = false
+)
+
+data class TouristPlace(
+    var id : String? = "",
+    var image : String? =null,
+    var cityName: String = "",
+    var toruistPlace: String = "",
+    var toruistPlaceCost:  String = "",
+    var foodcost: String = "",
+    var total:  String = "",
 )
 
 data class PlacesData(

@@ -56,6 +56,7 @@ import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import com.google.firebase.Firebase
 import com.google.firebase.auth.auth
+import com.google.firebase.firestore.firestore
 class SignupActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -186,20 +187,29 @@ fun SignupScreen(){
                             Toast.makeText(context, "Re-Enter Password", Toast.LENGTH_SHORT).show()
                         } else {
                             UserAuth.createUserWithEmailAndPassword(Email, Password)
-                                .addOnCompleteListener {
-                                    if (it.isSuccessful) {
+                                .addOnCompleteListener { task ->
+                                    if (task.isSuccessful) {
+                                        val userId = UserAuth.currentUser?.uid ?: ""
+                                        val db = com.google.firebase.Firebase.firestore
+                                        val userMap = hashMapOf(
+                                            "id" to userId,
+                                            "name" to Name,
+                                            "email" to Email
+                                        )
+                                        db.collection("Users").document(userId).set(userMap)
+                                        
                                         Toast.makeText(
                                             context,
                                             "Sign up Successfully",
                                             Toast.LENGTH_SHORT
                                         ).show()
+                                        context.startActivity(Intent(context, SigninActivity::class.java))
                                     } else {
-                                        print("Sign up failure ${it.exception?.message}")
+                                        Toast.makeText(context, "Sign up failure: ${task.exception?.message}", Toast.LENGTH_SHORT).show()
                                     }
                                 }.addOnFailureListener {
-                                    print("Error Exception ${it.message}")
+                                    Toast.makeText(context, "Error: ${it.message}", Toast.LENGTH_SHORT).show()
                                 }
-                            context.startActivity(Intent(context, SigninActivity::class.java))
                         }
                     },
                     modifier = Modifier.fillMaxWidth()

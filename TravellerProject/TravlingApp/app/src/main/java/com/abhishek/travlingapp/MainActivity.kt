@@ -64,6 +64,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.abhishek.travlingapp.ui.theme.BudgetScreen
+import com.abhishek.travlingapp.ui.theme.CityDetailScreen
 import com.google.firebase.Firebase
 import com.google.firebase.FirebaseApp
 import com.google.firebase.firestore.DocumentChange
@@ -198,7 +199,12 @@ fun MainScreen(){
                 PlacesScreen()
             }
             composable("budget"){
-                BudgetScreen()
+                BudgetScreen(navController)
+            }
+            composable("cityDetail/{cityName}/{days}") { backStackEntry ->
+                val cityName = backStackEntry.arguments?.getString("cityName") ?: ""
+                val days = backStackEntry.arguments?.getString("days")?.toIntOrNull() ?: 1
+                CityDetailScreen(navController, cityName, days)
             }
         }
     }
@@ -277,13 +283,55 @@ fun HomeScreen(navController: NavHostController) {
         }
 
     }
-        Column(Modifier.fillMaxSize()){
-            Box(modifier = Modifier.fillMaxWidth()
-                .fillMaxHeight(0.2f).background(colorResource(R.color.SkyBlue))) {
-
-            }
-
-
+    Column(Modifier.fillMaxSize()){
+        Box(modifier = Modifier.fillMaxWidth()
+            .fillMaxHeight(0.2f).background(colorResource(R.color.SkyBlue)),
+            contentAlignment = Alignment.Center) {
+            Text("Welcome to Traveller", color = colorResource(R.color.white), fontSize = 28.sp, fontWeight = FontWeight.Bold)
         }
+
+        Column(modifier = Modifier.padding(16.dp)) {
+            Card(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(150.dp)
+                    .clickable { navController.navigate("budget") },
+                shape = RoundedCornerShape(16.dp),
+                elevation = CardDefaults.cardElevation(8.dp)
+            ) {
+                Box(modifier = Modifier.fillMaxSize()) {
+                    Image(
+                        painter = painterResource(R.drawable.backimage), 
+                        contentDescription = null,
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier.fillMaxSize()
+                    )
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .background(androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.3f))
+                    )
+                    Column(
+                        modifier = Modifier
+                            .align(Alignment.Center)
+                            .padding(16.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        Text(
+                            "Budget Planner",
+                            color = androidx.compose.ui.graphics.Color.White,
+                            fontSize = 24.sp,
+                            fontWeight = FontWeight.Bold
+                        )
+                        Text(
+                            "Plan your trip according to your budget",
+                            color = androidx.compose.ui.graphics.Color.White,
+                            fontSize = 14.sp
+                        )
+                    }
+                }
+            }
+        }
+    }
 
 }
