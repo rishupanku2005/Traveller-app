@@ -1,5 +1,6 @@
 package com.abhishek.travlingapp.ui.theme
 
+import android.content.Intent
 import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -17,6 +18,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.colorResource
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -27,6 +29,7 @@ import com.google.firebase.Firebase
 import com.google.firebase.firestore.firestore
 
 import androidx.navigation.NavController
+import com.abhishek.travlingapp.HotelBooking
 
 @Composable
 fun BudgetScreen(navController: NavController) {
@@ -219,8 +222,8 @@ fun CityAffordabilityCard(data: CityWithAffordability, onDetailClick: () -> Unit
             Spacer(modifier = Modifier.height(20.dp))
             
             Button(
-                onClick = { 
-                    Toast.makeText(context, "Booking initiated for ${data.cityName}!", Toast.LENGTH_LONG).show()
+                onClick = {
+                    context.startActivity(Intent(context, HotelBooking::class.java))
                 },
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(12.dp),

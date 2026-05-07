@@ -27,7 +27,6 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-
 fun MainScreen(){
     Box(modifier = Modifier.fillMaxSize(),
         contentAlignment = Alignment.Center) {

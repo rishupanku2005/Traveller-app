@@ -59,21 +59,34 @@ fun HotelsScreen() {
         val Auth = Firebase.auth
         val context = LocalContext.current
 
+        println("Check logcat for Observe working or not")
         LaunchedEffect(Unit) {
+            db.collection("HotelData").addSnapshotListener {value, error ->
 
-            db.collection("HotelData").get().addOnSuccessListener { result ->
-                    HotelList.clear()
-                    for (doc in result) {
-                        val hotel = doc.toObject(HotelData::class.java)
-                        HotelList.add(hotel)
+
+                if(error!=null){
+
+                    return@addSnapshotListener
+                }
+                for (doc in value!!.documentChanges){
+                    println("Hotel Screen Working")
+                    when(doc.type){
+                        DocumentChange.Type.ADDED->{
+                            var hotelModel = doc.document.toObject(HotelData::class.java)
+                            println("Cheeck Hotel Model all :$hotelModel")
+                        }
+                        DocumentChange.Type.MODIFIED ->{
+
+                        }
+                        DocumentChange.Type.REMOVED -> {
+
+                        }
                     }
                 }
-                .addOnFailureListener {
-                    println("Error: ${it.message}")
-                }
-        }
+            }
+}
 
-        LazyColumn(modifier = Modifier.fillMaxWidth()
+        LazyColumn(modifier = Modifier.fillMaxSize()
             .padding(10.dp)) {
 
             items(HotelList.size){index->
