@@ -59,32 +59,43 @@ fun HotelsScreen() {
         val Auth = Firebase.auth
         val context = LocalContext.current
 
-        println("Check logcat for Observe working or not")
-        LaunchedEffect(Unit) {
-            db.collection("HotelData").addSnapshotListener {value, error ->
 
 
-                if(error!=null){
+//            db.collection("HotelData").addSnapshotListener {value, error ->
+//
+//
+//                if(error!=null){
+//                    println("Check Hotel Data: ${error.message.toString()}")
+//                    return@addSnapshotListener
+//                }
+//                for (doc in value!!.documentChanges){
+//                    println("Hotel Screen Working")
+//                    when(doc.type){
+//                        DocumentChange.Type.ADDED->{
+//                            val hotelModel = doc.document.toObject(HotelData::class.java)
+//                            println("Check Hotel Model all :$hotelModel")
+//                        }
+//                        DocumentChange.Type.MODIFIED ->{
+//
+//                        }
+//                        DocumentChange.Type.REMOVED -> {
+//
+//                        }
+//                    }
+//                }
+//
+//}
 
-                    return@addSnapshotListener
-                }
-                for (doc in value!!.documentChanges){
-                    println("Hotel Screen Working")
-                    when(doc.type){
-                        DocumentChange.Type.ADDED->{
-                            var hotelModel = doc.document.toObject(HotelData::class.java)
-                            println("Cheeck Hotel Model all :$hotelModel")
-                        }
-                        DocumentChange.Type.MODIFIED ->{
-
-                        }
-                        DocumentChange.Type.REMOVED -> {
-
-                        }
-                    }
-                }
+        db.collection("HotelData").get().addOnCompleteListener {
+            if(it.isSuccessful){
+                val model = it.result.documents.get(0)?:0
+                println("Check Hotel Data: $model")
+            }else{
+                println("Check Excption of collection: ${it.exception?.message}")
             }
-}
+        }.addOnFailureListener {
+            println("Check addOnFailureListener : ${it.message}")
+        }
 
         LazyColumn(modifier = Modifier.fillMaxSize()
             .padding(10.dp)) {
