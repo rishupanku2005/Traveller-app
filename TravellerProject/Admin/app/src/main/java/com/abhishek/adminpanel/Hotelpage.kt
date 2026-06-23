@@ -1,5 +1,7 @@
+
 import android.widget.Toast
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -14,6 +16,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
@@ -31,6 +34,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.colorResource
@@ -56,52 +60,59 @@ fun HotelsScreen() {
         val HotelList = remember { mutableStateListOf<HotelData>()}
         val db = Firebase.firestore
         var isadminAccept by remember { mutableStateOf(false) }
-        val Auth = Firebase.auth
         val context = LocalContext.current
 
+            db.collection("HotelData").addSnapshotListener {value, error ->
 
+                if(error!=null){
+                    println("Check Hotel Data: ${error.message.toString()}")
+                    return@addSnapshotListener
+                }
+                for (doc in value!!.documentChanges){
+                    println("Hotel Screen Working")
+                    when(doc.type){
+                        DocumentChange.Type.ADDED->{
+                            val hotelModel = doc.document.toObject(HotelData::class.java)
+                            hotelModel.id = doc.document.id
 
-//            db.collection("HotelData").addSnapshotListener {value, error ->
-//
-//
-//                if(error!=null){
-//                    println("Check Hotel Data: ${error.message.toString()}")
-//                    return@addSnapshotListener
-//                }
-//                for (doc in value!!.documentChanges){
-//                    println("Hotel Screen Working")
-//                    when(doc.type){
-//                        DocumentChange.Type.ADDED->{
-//                            val hotelModel = doc.document.toObject(HotelData::class.java)
-//                            println("Check Hotel Model all :$hotelModel")
-//                        }
-//                        DocumentChange.Type.MODIFIED ->{
-//
-//                        }
-//                        DocumentChange.Type.REMOVED -> {
-//
-//                        }
-//                    }
-//                }
-//
-//}
+                            HotelList.add(hotelModel)
+                            println("Check Hotel Model all :$HotelList")
+                        }
+                        DocumentChange.Type.MODIFIED ->{
+                            val hotelModel = doc.document.toObject(HotelData::class.java)
+                            hotelModel.id = doc.document.id
+                            val index = HotelList.indexOfFirst { it-> it.id == hotelModel.id}
 
-        db.collection("HotelData").get().addOnCompleteListener {
-            if(it.isSuccessful){
-                val model = it.result.documents.get(0)?:0
-                println("Check Hotel Data: $model")
-            }else{
-                println("Check Excption of collection: ${it.exception?.message}")
-            }
-        }.addOnFailureListener {
-            println("Check addOnFailureListener : ${it.message}")
-        }
+                            HotelList[index] = hotelModel
 
-        LazyColumn(modifier = Modifier.fillMaxSize()
+                        }
+                        DocumentChange.Type.REMOVED -> {
+
+                        }
+                    }
+                }
+
+}
+
+//        db.collection("HotelData").get().addOnCompleteListener {
+//            if(it.isSuccessful){
+//                val model = it.result.toObjects(HotelData::class.java)
+//             HotelList.addAll(model)
+//            }else{
+//                println("Check Excption of collection: ${it.exception?.message}")
+//            }
+//        }.addOnFailureListener {
+//            println("Check addOnFailureListener : ${it.message}")
+//        }
+
+        LazyColumn(modifier = Modifier
+            .fillMaxSize()
             .padding(10.dp)) {
 
             items(HotelList.size){index->
-                Card(modifier = Modifier.fillMaxWidth().height(150.dp)
+                Card(modifier = Modifier
+                    .fillMaxWidth()
+                    .height(150.dp)
                     .padding(10.dp),
                     colors = CardDefaults.cardColors(
                         containerColor = colorResource(R.color.white)
@@ -110,74 +121,125 @@ fun HotelsScreen() {
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.Center) {
 
-                        Image(painter = painterResource(R.drawable.hotelimage),
+                        Image(
+                            painter = painterResource(R.drawable.hotelimage),
                             contentDescription = "",
                             modifier = Modifier.size(120.dp),
-                            contentScale = ContentScale.Crop)
+                            contentScale = ContentScale.Crop
+                        )
 
-                        Column(Modifier.weight(1f)
-                            .padding(8.dp)) {
+                        Column(
+                            Modifier
+                                .weight(1f)
+                                .padding(8.dp)
+                        ) {
                             Text(
                                 text = HotelList[index].hotelName.toString(),
-                                style = TextStyle(fontSize = 14.sp,
-                                    fontWeight = FontWeight.Bold),
+                                style = TextStyle(
+                                    fontSize = 14.sp,
+                                    fontWeight = FontWeight.Bold
+                                ),
                             )
                             Spacer(Modifier.height(5.dp))
                             Text(
                                 text = HotelList[index].ownerName.toString(),
-                                style = TextStyle(fontSize = 14.sp,
-                                    fontWeight = FontWeight.Bold),
+                                style = TextStyle(
+                                    fontSize = 14.sp,
+                                    fontWeight = FontWeight.Bold
+                                ),
                             )
                             Text(
                                 text = HotelList[index].address.toString(),
-                                style = TextStyle(fontSize = 14.sp,
-                                    fontWeight = FontWeight.Bold),
+                                style = TextStyle(
+                                    fontSize = 14.sp,
+                                    fontWeight = FontWeight.Bold
+                                ),
                             )
                             Text(
                                 text = "City: ${HotelList[index].city.toString()}",
-                                style = TextStyle(fontSize = 14.sp,
-                                    fontWeight = FontWeight.Bold),
+                                style = TextStyle(
+                                    fontSize = 14.sp,
+                                    fontWeight = FontWeight.Bold
+                                ),
                             )
                             Text(
                                 text = "Price: ${HotelList[index].Price.toString()}",
-                                style = TextStyle(fontSize = 14.sp,
-                                    fontWeight = FontWeight.Bold),
+                                style = TextStyle(
+                                    fontSize = 14.sp,
+                                    fontWeight = FontWeight.Bold
+                                ),
                             )
                         }
+                        if (!HotelList[index].adminAccept) {
+                         //   println("Check Value of: idAdminAccpet: ${HotelList[index].isAdminAccept}")
+                            Icon(
+                                painter = painterResource(R.drawable.accept),
+                                contentDescription = "",
+                                modifier = Modifier
+                                    .size(25.dp)
+                                    .clickable {
+                                        db.collection("HotelData")
+                                            .document(HotelList[index].id.toString())
+                                            .update("adminAccept", true)
+                                            .addOnCompleteListener {
+                                                if (it.isSuccessful) {
+                                                    isadminAccept = true
+                                                    println("Check  Admin: $isadminAccept")
+                                                    Toast.makeText(
+                                                        context,
+                                                        "Approve",
+                                                        Toast.LENGTH_SHORT
+                                                    ).show()
+                                                } else {
+                                                    print("Check Error ${it.exception?.message}")
+                                                    Toast.makeText(
+                                                        context,
+                                                        "unApproved",
+                                                        Toast.LENGTH_SHORT
+                                                    ).show()
+                                                }
+                                            }
+                                    }
+                            )
+                            Spacer(Modifier.width(5.dp))
+                            Icon(
+                                painter = painterResource(R.drawable.reject),
+                                contentDescription = "",
+                                modifier = Modifier
+                                    .size(33.dp)
+                                    .clickable {
+                                        db.collection("HotelData")
+                                            .document(HotelList[index].id.toString())
+                                            .update("adminAccept", false)
+                                            .addOnCompleteListener {
+                                                if (it.isSuccessful) {
+                                                    isadminAccept = false
+                                                    println("Check  Admin: $isadminAccept")
+                                                    Toast.makeText(
+                                                        context,
+                                                        "UnApproved",
+                                                        Toast.LENGTH_SHORT
+                                                    ).show()
+                                                } else {
+                                                    print("Check Error ${it.exception?.message}")
+                                                    Toast.makeText(
+                                                        context,
+                                                        "Approve",
+                                                        Toast.LENGTH_SHORT
+                                                    ).show()
+                                                }
+                                            }
+                                    }
+                            )
+                        }else{
+                            println("Check Value of: idAdminAccpet: ${HotelList[index].adminAccept}")
 
-                        Icon(painter = painterResource(R.drawable.accept),
-                            contentDescription = "",
-                            modifier = Modifier.size(25.dp).clickable{
-                                db.collection("HotelData").document(HotelList[index].id.toString()).update("isAdminAccept",true)
-                                    .addOnCompleteListener {
-                                        if (it.isSuccessful){
-                                            isadminAccept = true
-                                            println("Check  Admin: $isadminAccept")
-                                            Toast.makeText(context,"Approve", Toast.LENGTH_SHORT).show()
-                                        }else{
-                                            print("Check Error ${it.exception?.message}")
-                                            Toast.makeText(context,"UnApprove", Toast.LENGTH_SHORT).show()
-                                        }
-                                    }
+                            Box(
+                                modifier = Modifier.padding(10.dp).background(color = Color.LightGray, shape = RoundedCornerShape(7.dp)),
+                                contentAlignment = Alignment.Center){
+                                Text("Approved", modifier = Modifier.padding(10.dp))
                             }
-                        )
-                        Spacer(Modifier.width(5.dp))
-                        Icon(painter = painterResource(R.drawable.reject),
-                            contentDescription = "",
-                            modifier = Modifier.size(33.dp).clickable{
-                                db.collection("HotelData").document(HotelList[index].id.toString()).update("isAdminAccept",false)
-                                    .addOnCompleteListener {
-                                        if (it.isSuccessful){
-                                            isadminAccept = false
-                                            println("Check  Admin: $isadminAccept")
-                                            Toast.makeText(context,"Approve", Toast.LENGTH_SHORT).show()
-                                        }else{
-                                            print("Check Error ${it.exception?.message}")
-                                            Toast.makeText(context,"UnApprove", Toast.LENGTH_SHORT).show()
-                                        }
-                                    }
-                            }
-                        )
+                        }
                     }
                 }
 

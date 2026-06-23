@@ -10,5 +10,16 @@ data class HotelData(
     var aadharNumber : String? =null,
     var Price : String?= null,
     var city : String? = null,
-    var isAdminAccept : Boolean = false
+    var adminAccept : Boolean = false
 )
+
+data class HotelsBooked(
+    var id : String? =null,
+    var Name : String? = null,
+    var ContectNo : String? = null,
+    var Aadhar : String? = null,
+    var NoofPersons : String? = null,
+    var NoofDays : String? = null,
+    var accepted : Boolean? = false
+
+    )

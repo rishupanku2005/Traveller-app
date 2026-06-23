@@ -110,12 +110,12 @@ fun MainScreen(){
                         )
                     }
                 }, colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = colorResource(R.color.DarlBlue)
+                    containerColor = colorResource(R.color.SkyBlue)
                 )
             )
         }, bottomBar = {
             BottomAppBar(modifier = Modifier.height(80.dp),
-                containerColor = colorResource(R.color.DarlBlue)) {
+                containerColor = colorResource(R.color.SkyBlue)) {
 
                 Row(modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceAround) {

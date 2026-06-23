@@ -2,161 +2,371 @@ package com.abhishek.hotelpanel
 
 import android.content.Intent
 import android.os.Bundle
+import android.util.Patterns
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.ButtonColors
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Email
+import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ElevatedButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.core.content.ContextCompat.startActivity
 import com.google.firebase.Firebase
 import com.google.firebase.auth.auth
 import com.google.firebase.firestore.firestore
 
-class LoginActivity: ComponentActivity() {
+class LoginActivity : ComponentActivity() {
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
         enableEdgeToEdge()
+
         setContent {
             LoginPage()
         }
     }
-}
-@Composable
-fun LoginPage(){
+}@Composable
+fun LoginPage() {
 
-    val Auth = Firebase.auth
-    val context = LocalContext.current
+    val auth = Firebase.auth
     val db = Firebase.firestore
+    val context = LocalContext.current
 
-    var isadminAccept by remember { mutableStateOf(false) }
+    var email by remember { mutableStateOf("") }
+    var password by remember { mutableStateOf("") }
 
+    var isLoading by remember { mutableStateOf(false) }
 
-    LaunchedEffect(Unit) {
-        db.collection("HotelData").document(Auth.currentUser?.uid.toString()).get().addOnCompleteListener {
-            if(it.isSuccessful){
-                isadminAccept = it.result.getBoolean("isAdminAccept")?:false
-                println("Check is Admin: $isadminAccept")
-            }else{
-                println("Cheeck  Error: ${it.exception?.message}")
-            }
-        }
-    }
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(
+                Brush.verticalGradient(
+                    colors = listOf(
+                        Color(0xFFF8FBFF),
+                        Color(0xFFE3F2FD)
+                    )
+                )
+            )
+    ) {
 
-    Box(modifier = Modifier.fillMaxSize()) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState())
+                .padding(24.dp),
 
-        var Email by remember { mutableStateOf("") }
-        var Password by remember { mutableStateOf("") }
-
-
-        Column(modifier = Modifier.fillMaxSize()
-            .padding(10.dp),
             verticalArrangement = Arrangement.Center,
-            horizontalAlignment = Alignment.CenterHorizontally) {
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
 
-            Text("Sign in ",
-                fontSize = 30.sp,
-                color = colorResource(R.color.purple_700),
-                fontWeight = FontWeight.SemiBold)
-            Spacer(modifier = Modifier.height(10.dp))
+            Spacer(modifier = Modifier.height(20.dp))
 
-            OutlinedTextField(
-                value = Email,
-                onValueChange = {Email = it},
-                singleLine = true,
-                maxLines = 1,
-                label = {
-                    Text("Email")
-                },  colors = OutlinedTextFieldDefaults.colors(
-                    focusedBorderColor = colorResource(R.color.black)
-                ),
-                modifier = Modifier.fillMaxWidth().padding(4.dp),
-                shape = RoundedCornerShape(8.dp),
+            Text(
+                text = "Hotel Panel",
+                fontSize = 36.sp,
+                fontWeight = FontWeight.Bold,
+               color = colorResource(R.color.black)
             )
-            Spacer(modifier = Modifier.height(10.dp))
 
-            OutlinedTextField(
-                value = Password,
-                onValueChange = {Password = it},
-                singleLine = true,
-                maxLines = 1,
-                label = {
-                    Text("Password")
-                },  colors = OutlinedTextFieldDefaults.colors(
-                    focusedBorderColor = colorResource(R.color.black)
-                ),
-                modifier = Modifier.fillMaxWidth().padding(4.dp),
-                shape = RoundedCornerShape(8.dp),
+            Spacer(modifier = Modifier.height(8.dp))
+
+            Text(
+                text = "Welcome Back",
+                fontSize = 20.sp,
+                color = Color.Gray
             )
-            Spacer(modifier = Modifier.height(10.dp))
 
-            ElevatedButton(
-                onClick = {
-                    if (Email.isEmpty()){
-                        Toast.makeText(context,"Enter Email", Toast.LENGTH_SHORT).show()
-                    }else  if (Password.isEmpty()){
-                        Toast.makeText(context,"Enter Password", Toast.LENGTH_SHORT).show()
-                    }else{
+            Spacer(modifier = Modifier.height(40.dp))
 
-                        if(isadminAccept == true) {
-                            Auth.signInWithEmailAndPassword(Email, Password).addOnCompleteListener {
-                                if (it.isSuccessful) {
-                                    Toast.makeText(
-                                        context,
-                                        "Login Successfully",
-                                        Toast.LENGTH_SHORT
-                                    ).show()
-                                } else {
-                                    Toast.makeText(context,"Login Successfully", Toast.LENGTH_SHORT).show()
-                                }
-
-                            }.addOnFailureListener {
-                                Toast.makeText(
-                                    context,
-                                    "Error Exception ${it.message}",
-                                    Toast.LENGTH_SHORT
-                                ).show()
-                            }
-                        }else{
-                            Toast.makeText(context,"Wait for Admin Approval", Toast.LENGTH_SHORT).show()
-                        }
-                    }
-                }, modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(8.dp),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor =  colorResource(R.color.purple_700),
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(30.dp),
+                colors = CardDefaults.cardColors(
+                    containerColor = Color.White
+                ),
+                elevation = CardDefaults.cardElevation(
+                    defaultElevation = 10.dp
                 )
             ) {
-                Text("Sign in",
-              )
+
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(24.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+
+                    Text(
+                        text = "Sign In",
+                        fontSize = 28.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = colorResource(R.color.Skyblue)
+                    )
+
+                    Spacer(modifier = Modifier.height(25.dp))
+
+                    OutlinedTextField(
+                        value = email,
+                        onValueChange = {
+                            email = it
+                        },
+
+                        label = {
+                            Text("Email")
+                        },
+
+                        leadingIcon = {
+                            Icon(
+                                imageVector = Icons.Default.Email,
+                                contentDescription = null
+                            )
+                        },
+
+                        singleLine = true,
+
+                        keyboardOptions = KeyboardOptions(
+                            keyboardType = KeyboardType.Email
+                        ),
+
+                        shape = RoundedCornerShape(18.dp),
+
+                        colors = OutlinedTextFieldDefaults.colors(
+                            focusedBorderColor = Color(0xFF8E2DE2),
+                            focusedLabelColor = Color(0xFF8E2DE2),
+                            cursorColor = Color(0xFF8E2DE2)
+                        ),
+
+                        modifier = Modifier.fillMaxWidth()
+                    )
+
+                    Spacer(modifier = Modifier.height(18.dp))
+
+                    OutlinedTextField(
+                        value = password,
+                        onValueChange = {
+                            password = it
+                        },
+
+                        label = {
+                            Text("Password")
+                        },
+
+                        leadingIcon = {
+                            Icon(
+                                imageVector = Icons.Default.Lock,
+                                contentDescription = null
+                            )
+                        },
+
+                        visualTransformation = PasswordVisualTransformation(),
+
+                        keyboardOptions = KeyboardOptions(
+                            keyboardType = KeyboardType.Password
+                        ),
+
+                        singleLine = true,
+
+                        shape = RoundedCornerShape(18.dp),
+
+                        colors = OutlinedTextFieldDefaults.colors(
+                            focusedBorderColor = Color(0xFF8E2DE2),
+                            focusedLabelColor = Color(0xFF8E2DE2),
+                            cursorColor = Color(0xFF8E2DE2)
+                        ),
+
+                        modifier = Modifier.fillMaxWidth()
+                    )
+
+                    Spacer(modifier = Modifier.height(30.dp))
+
+                    ElevatedButton(
+
+                        onClick = {
+
+                            when {
+
+                                email.isEmpty() -> {
+
+                                    Toast.makeText(
+                                        context,
+                                        "Enter Email",
+                                        Toast.LENGTH_SHORT
+                                    ).show()
+                                }
+
+                                !Patterns.EMAIL_ADDRESS.matcher(email).matches() -> {
+
+                                    Toast.makeText(
+                                        context,
+                                        "Invalid Email",
+                                        Toast.LENGTH_SHORT
+                                    ).show()
+                                }
+
+                                password.isEmpty() -> {
+
+                                    Toast.makeText(
+                                        context,
+                                        "Enter Password",
+                                        Toast.LENGTH_SHORT
+                                    ).show()
+                                }
+
+                                else -> {
+
+                                    isLoading = true
+
+                                    auth.signInWithEmailAndPassword(
+                                        email,
+                                        password
+                                    ).addOnCompleteListener { task ->
+
+                                        if (task.isSuccessful) {
+
+                                            val uid =
+                                                auth.currentUser?.uid.toString()
+
+                                            db.collection("HotelData")
+                                                .document(uid)
+                                                .get()
+                                                .addOnSuccessListener { document ->
+
+                                                    isLoading = false
+
+                                                    val adminAccept =
+                                                        document.getBoolean("adminAccept")
+                                                            ?: false
+
+                                                    if (adminAccept) {
+
+                                                        Toast.makeText(
+                                                            context,
+                                                            "Login Successful",
+                                                            Toast.LENGTH_SHORT
+                                                        ).show()
+
+                                                        context.startActivity(
+                                                            Intent(
+                                                                context,
+                                                                MainActivity::class.java
+                                                            )
+                                                        )
+
+                                                    } else {
+
+                                                        auth.signOut()
+
+                                                        Toast.makeText(
+                                                            context,
+                                                            "Wait for Admin Approval",
+                                                            Toast.LENGTH_SHORT
+                                                        ).show()
+                                                    }
+                                                }
+
+                                        } else {
+
+                                            isLoading = false
+
+                                            Toast.makeText(
+                                                context,
+                                                task.exception?.message,
+                                                Toast.LENGTH_SHORT
+                                            ).show()
+                                        }
+                                    }
+                                }
+                            }
+                        },
+
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(58.dp),
+
+                        shape = RoundedCornerShape(18.dp),
+
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = colorResource(R.color.Skyblue)
+                        )
+
+                    ) {
+
+                        if (isLoading) {
+
+                            CircularProgressIndicator(
+                                color = Color.White
+                            )
+
+                        } else {
+
+                            Text(
+                                text = "Sign In",
+                                fontSize = 18.sp,
+                                color = Color.White,
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
+                    }
+
+                    Spacer(modifier = Modifier.height(25.dp))
+
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+
+                        Text(
+                            text = "Don't have an account? ",
+                            color = Color.Gray
+                        )
+
+                        Text(
+                            text = "Register",
+                            fontWeight = FontWeight.Bold,
+                            color = colorResource(R.color.Skyblue),
+
+                            modifier = Modifier.clickable {
+
+                                context.startActivity(
+                                    Intent(
+                                        context,
+                                        HotelActivity::class.java
+                                    )
+                                )
+                            }
+                        )
+                    }
+                }
             }
         }
     }

@@ -1,5 +1,7 @@
 package com.abhishek.travlingapp
 
+import androidx.compose.runtime.MutableState
+
 data class TravelCost(
     var id : String? =null,
     var source : String? =null,
@@ -16,7 +18,16 @@ data class HotelData(
     var aadharNumber : String? =null,
     var Price : String?= null,
     var city : String? = null,
-    var isAdminAccept : Boolean = false
+    var adminAccept : Boolean = false
+)
+
+data class UserData(
+     var id : String? =null,
+     var Name : String? =null,
+     var Email : String? =null,
+     var Phone : String? = null,
+     var Password : String? =null,
+     var ConfirmPassword : String? =null
 )
 
 data class TouristPlace(
@@ -29,21 +40,14 @@ data class TouristPlace(
     var total:  String = "",
 )
 
-data class PlacesData(
+data class HotelsBooked(
     var id : String? =null,
-    var image : String? =null,
-    var place : String? =null,
-    var city : String? =null,
-    var citycost : String? = null,
-    var category : String? = null,
-    var description : String? =null
-)
-
-data class CityCost(
-    var id : String? =null,
-    var city : String? =null,
-    var foodprice : String? =null,
-    var staycost : String? =null,
-    var travelcost : String? =null,
+    var Name : String? = null,
+    var ContectNo : String? = null,
+    var Aadhar : String? = null,
+    var NoofPersons : String? = null,
+    var NoofDays : String? = null,
+    var userId: String? = null,
+    var accepted : Boolean? = false
 )
 

@@ -2,254 +2,382 @@ package com.abhishek.hotelpanel
 
 import android.content.Intent
 import android.os.Bundle
+import android.util.Patterns
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ElevatedButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateListOf
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.google.firebase.Firebase
 import com.google.firebase.auth.auth
 import com.google.firebase.firestore.firestore
 
-class HotelActivity: ComponentActivity() {
+class HotelActivity : ComponentActivity() {
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+
         setContent {
             HotelSignup()
         }
     }
 }
+
 @Composable
-fun HotelSignup(){
-    Box(modifier = Modifier.fillMaxSize()) {
+fun HotelSignup() {
 
-        var Hotelname by remember { mutableStateOf("") }
-        var Ownename by remember { mutableStateOf("") }
-        var Email by remember { mutableStateOf("") }
-        var Password by remember { mutableStateOf("") }
-        var Address by remember { mutableStateOf("") }
-        var Aadharnumber  by remember { mutableStateOf("") }
-        var Prices  by remember { mutableStateOf("") }
-        var City by remember { mutableStateOf("") }
+    var hotelName by remember { mutableStateOf("") }
+    var ownerName by remember { mutableStateOf("") }
+    var email by remember { mutableStateOf("") }
+    var password by remember { mutableStateOf("") }
+    var city by remember { mutableStateOf("") }
+    var address by remember { mutableStateOf("") }
+    var aadharNumber by remember { mutableStateOf("") }
+    var price by remember { mutableStateOf("") }
 
-        val auth = Firebase.auth
-        val db = Firebase.firestore
-        val context = LocalContext.current
+    var isLoading by remember { mutableStateOf(false) }
 
+    val auth = Firebase.auth
+    val db = Firebase.firestore
+    val context = LocalContext.current
 
-        Column(modifier = Modifier.fillMaxSize()
-            .padding(10.dp),
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(
+               colorResource(R.color.white)
+            )
+    ) {
+
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(20.dp)
+                .verticalScroll(rememberScrollState()),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center) {
+            verticalArrangement = Arrangement.Center
+        ) {
 
-            Text("Hotel Registration",
-                fontSize = 35.sp,
-                fontWeight = FontWeight.SemiBold)
-            Spacer(modifier = Modifier.height(10.dp))
-            OutlinedTextField(
-                value = Hotelname,
-                onValueChange = {Hotelname = it},
-                singleLine = true,
-                maxLines = 2,
-                label = {
-                    Text("Hotel Name")
-                },
-                modifier = Modifier.fillMaxWidth()
-                    .padding(
-                        10.dp
-                    )
+            Text(
+                text = "Hotel Registration",
+                fontSize = 32.sp,
+                fontWeight = FontWeight.Bold
             )
-            Spacer(modifier = Modifier.height(10.dp))
-            OutlinedTextField(
-                value = Ownename,
-                onValueChange = {Ownename = it},
-                singleLine = true,
-                maxLines = 2,
-                label = {
-                    Text("Owner Name")
-                },
-                modifier = Modifier.fillMaxWidth()
-                    .padding(
-                        10.dp
-                    )
+
+            Spacer(modifier = Modifier.height(20.dp))
+
+            CustomTextField(
+                value = hotelName,
+                onValueChange = { hotelName = it },
+                label = "Hotel Name"
             )
-            Spacer(modifier = Modifier.height(10.dp))
-            OutlinedTextField(
-                value = Email,
-                onValueChange = {Email = it},
-                singleLine = true,
-                maxLines = 2,
-                label = {
-                    Text("Email")
-                },
-                modifier = Modifier.fillMaxWidth()
-                    .padding(
-                        10.dp
-                    )
+
+            CustomTextField(
+                value = ownerName,
+                onValueChange = { ownerName = it },
+                label = "Owner Name"
             )
-            Spacer(modifier = Modifier.height(10.dp))
-            OutlinedTextField(
-                value = Password,
-                onValueChange = {Password = it},
-                singleLine = true,
-                maxLines = 2,
-                label = {
-                    Text("Password")
-                },
-                modifier = Modifier.fillMaxWidth()
-                    .padding(
-                        10.dp
-                    )
+
+            CustomTextField(
+                value = email,
+                onValueChange = { email = it },
+                label = "Email",
+                keyboardType = KeyboardType.Email
             )
-            Spacer(modifier = Modifier.height(10.dp))
-            OutlinedTextField(
-                value = City,
-                onValueChange = {City = it},
-                singleLine = true,
-                maxLines = 1,
-                label = {
-                    Text("City")
-                },
-                modifier = Modifier.fillMaxWidth()
-                    .padding(
-                        10.dp
-                    )
+
+            CustomTextField(
+                value = password,
+                onValueChange = { password = it },
+                label = "Password",
+                isPassword = true
             )
-            Spacer(modifier = Modifier.height(10.dp))
-            OutlinedTextField(
-                value = Address,
-                onValueChange = {Address = it},
-                singleLine = true,
-                maxLines = 2,
-                label = {
-                    Text("Enter Address")
-                },
-                modifier = Modifier.fillMaxWidth()
-                    .padding(
-                        10.dp
-                    )
+
+            CustomTextField(
+                value = city,
+                onValueChange = { city = it },
+                label = "City"
             )
-            Spacer(modifier = Modifier.height(10.dp))
-            OutlinedTextField(
-                value = Aadharnumber,
-                onValueChange = {Aadharnumber = it},
-                singleLine = true,
-                maxLines = 2,
-                label = {
-                    Text(" Aadhar Number")
-                },
-                modifier = Modifier.fillMaxWidth()
-                    .padding(
-                        10.dp
-                    )
+
+            CustomTextField(
+                value = address,
+                onValueChange = { address = it },
+                label = "Address"
             )
-            OutlinedTextField(
-                value = Prices,
-                onValueChange = {Prices = it},
-                singleLine = true,
-                maxLines = 1,
-                label = {
-                    Text(" Hotel Price")
-                },
-                modifier = Modifier.fillMaxWidth()
-                    .padding(
-                        10.dp
-                    )
+
+            CustomTextField(
+                value = aadharNumber,
+                onValueChange = { aadharNumber = it },
+                label = "Aadhar Number",
+                keyboardType = KeyboardType.Number
             )
-            Spacer(modifier = Modifier.height(10.dp))
+
+            CustomTextField(
+                value = price,
+                onValueChange = { price = it },
+                label = "Hotel Price",
+                keyboardType = KeyboardType.Number
+            )
+
+            Spacer(modifier = Modifier.height(20.dp))
+
             ElevatedButton(
                 onClick = {
-                    if (Hotelname.isEmpty()){
-                        Toast.makeText(context,"Enter Hotel Name", Toast.LENGTH_SHORT).show()
-                    }else if (Ownename.isEmpty()){
-                        Toast.makeText(context,"Enter Name", Toast.LENGTH_SHORT).show()
-                    }else if (Email.isEmpty()){
-                        Toast.makeText(context,"Enter Email", Toast.LENGTH_SHORT).show()
-                    }else if (Password.isEmpty()){
-                        Toast.makeText(context,"Enter Password", Toast.LENGTH_SHORT).show()
-                    }else if (City.isEmpty()){
-                        Toast.makeText(context,"Enter City", Toast.LENGTH_SHORT).show()
-                    }else if (Address.isEmpty()){
-                        Toast.makeText(context,"Enter Address", Toast.LENGTH_SHORT).show()
-                    }else if (Aadharnumber.isEmpty()){
-                        Toast.makeText(context,"Enter Aadhar Number", Toast.LENGTH_SHORT).show()
-                    }else if (Prices.isEmpty()){
-                        Toast.makeText(context,"Enter Hotel Price", Toast.LENGTH_SHORT).show()
-                    }else{
 
-                        auth.createUserWithEmailAndPassword(Email,Password).addOnCompleteListener { task->
-                            if(task.isSuccessful){
-                                val entity = HotelData(
-                                    id = auth.currentUser?.uid.toString(),
-                                    hotelName = Hotelname, ownerName = Ownename, email = Email,
-                                    passowrd = Password, address = Address, aadharNumber = Aadharnumber, isAdminAccept = false, Price = Prices, city = City)
-                                db.collection("HotelData").document(auth.currentUser?.uid.toString()).set(entity).addOnCompleteListener {
-                                    if (it.isSuccessful){
-                                        Toast.makeText(context,"Registered Successfully", Toast.LENGTH_SHORT).show()
-                                    }else{
-                                        Toast.makeText(context,"Data  failure ${it.exception?.message}", Toast.LENGTH_SHORT).show()
-                                    }
-                                }
-                                val intent = Intent(context, LoginActivity::class.java)
-                                context.startActivity(intent)
+                    when {
 
-                            }else{
-                                Toast.makeText(context, task.exception?.message, Toast.LENGTH_SHORT).show()
-                            }
+                        hotelName.isEmpty() -> {
+                            Toast.makeText(
+                                context,
+                                "Enter Hotel Name",
+                                Toast.LENGTH_SHORT
+                            ).show()
                         }
 
+                        ownerName.isEmpty() -> {
+                            Toast.makeText(
+                                context,
+                                "Enter Owner Name",
+                                Toast.LENGTH_SHORT
+                            ).show()
+                        }
+
+                        email.isEmpty() -> {
+                            Toast.makeText(
+                                context,
+                                "Enter Email",
+                                Toast.LENGTH_SHORT
+                            ).show()
+                        }
+
+                        !Patterns.EMAIL_ADDRESS.matcher(email).matches() -> {
+                            Toast.makeText(
+                                context,
+                                "Invalid Email",
+                                Toast.LENGTH_SHORT
+                            ).show()
+                        }
+
+                        password.length < 6 -> {
+                            Toast.makeText(
+                                context,
+                                "Password must be 6 characters",
+                                Toast.LENGTH_SHORT
+                            ).show()
+                        }
+
+                        city.isEmpty() -> {
+                            Toast.makeText(
+                                context,
+                                "Enter City",
+                                Toast.LENGTH_SHORT
+                            ).show()
+                        }
+
+                        address.isEmpty() -> {
+                            Toast.makeText(
+                                context,
+                                "Enter Address",
+                                Toast.LENGTH_SHORT
+                            ).show()
+                        }
+
+                        aadharNumber.length != 12 -> {
+                            Toast.makeText(
+                                context,
+                                "Aadhar must be 12 digits",
+                                Toast.LENGTH_SHORT
+                            ).show()
+                        }
+
+                        price.isEmpty() -> {
+                            Toast.makeText(
+                                context,
+                                "Enter Hotel Price",
+                                Toast.LENGTH_SHORT
+                            ).show()
+                        }
+
+                        else -> {
+
+                            isLoading = true
+
+                            auth.createUserWithEmailAndPassword(
+                                email,
+                                password
+                            ).addOnCompleteListener { task ->
+
+                                if (task.isSuccessful) {
+
+                                    val hotelData = HotelData(
+                                        id = auth.currentUser?.uid.toString(),
+                                        hotelName = hotelName,
+                                        ownerName = ownerName,
+                                        email = email,
+                                        address = address,
+                                        aadharNumber = aadharNumber,
+                                        adminAccept = false,
+                                        Price = price,
+                                        city = city
+                                    )
+
+                                    db.collection("HotelData")
+                                        .document(auth.currentUser?.uid.toString())
+                                        .set(hotelData)
+                                        .addOnCompleteListener {
+
+                                            isLoading = false
+
+                                            if (it.isSuccessful) {
+
+                                                Toast.makeText(
+                                                    context,
+                                                    "Registration Successful",
+                                                    Toast.LENGTH_SHORT
+                                                ).show()
+
+                                                context.startActivity(
+                                                    Intent(
+                                                        context,
+                                                        LoginActivity::class.java
+                                                    )
+                                                )
+
+                                            } else {
+
+                                                Toast.makeText(
+                                                    context,
+                                                    it.exception?.message,
+                                                    Toast.LENGTH_SHORT
+                                                ).show()
+                                            }
+                                        }
+
+                                } else {
+
+                                    isLoading = false
+
+                                    Toast.makeText(
+                                        context,
+                                        task.exception?.message,
+                                        Toast.LENGTH_SHORT
+                                    ).show()
+                                }
+                            }
+                        }
                     }
 
                 },
-                modifier = Modifier.fillMaxWidth()
-                    .padding(start = 30.dp, end = 30.dp),
+
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(55.dp),
+
+                shape = RoundedCornerShape(15.dp),
+
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = colorResource(R.color.LightGreen)
+                    containerColor = colorResource(R.color.Skyblue)
                 )
+
             ) {
-                Text("Submit")
+
+                if (isLoading) {
+
+                    CircularProgressIndicator()
+
+                } else {
+
+                    Text(
+                        text = "Register",
+                        fontSize = 18.sp
+                    )
+                }
             }
-            Spacer(Modifier.height(20.dp))
-            Row(Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.Center) {
-                Text("Already have an account ? ")
-                Spacer(Modifier.height(20.dp))
+
+            Spacer(modifier = Modifier.height(20.dp))
+
+            Row(
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+
+                Text("Already have an account? ")
+
+                Spacer(modifier = Modifier.width(5.dp))
+
                 Text(
-                    "Sign In",
+                    text = "Sign In",
+                    fontWeight = FontWeight.Bold,
                     modifier = Modifier.clickable {
-                        context.startActivity(Intent(context, LoginActivity::class.java))
+
+                        context.startActivity(
+                            Intent(
+                                context,
+                                LoginActivity::class.java
+                            )
+                        )
                     }
                 )
             }
         }
     }
+}
 
+@Composable
+fun CustomTextField(
+    value: String,
+    onValueChange: (String) -> Unit,
+    label: String,
+    keyboardType: KeyboardType = KeyboardType.Text,
+    isPassword: Boolean = false
+) {
+
+    OutlinedTextField(
+        value = value,
+        onValueChange = onValueChange,
+
+        label = {
+            Text(label)
+        },
+
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 5.dp),
+
+        singleLine = true,
+
+        shape = RoundedCornerShape(15.dp),
+
+        keyboardOptions = KeyboardOptions(
+            keyboardType = keyboardType
+        ),
+
+        visualTransformation =
+            if (isPassword)
+                PasswordVisualTransformation()
+            else
+                androidx.compose.ui.text.input.VisualTransformation.None
+    )
 }

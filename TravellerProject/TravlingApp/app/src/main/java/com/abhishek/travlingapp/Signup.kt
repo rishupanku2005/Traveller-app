@@ -1,11 +1,15 @@
 package com.abhishek.travlingapp
 
+import android.app.Activity
 import android.content.Intent
 import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContract
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -22,13 +26,29 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowForward
+import androidx.compose.material.icons.filled.ArrowForward
+import androidx.compose.material.icons.filled.Call
+import androidx.compose.material.icons.filled.Email
+import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.Visibility
+import androidx.compose.material.icons.filled.VisibilityOff
+import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ElevatedButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
@@ -49,14 +69,21 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.navigation.NavController
+
+import com.google.android.gms.auth.api.signin.GoogleSignIn
+import com.google.android.gms.auth.api.signin.GoogleSignInOptions
 import com.google.firebase.Firebase
+import com.google.firebase.auth.GoogleAuthProvider
 import com.google.firebase.auth.auth
 import com.google.firebase.firestore.firestore
+import kotlin.text.isEmpty
+
 class SignupActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -70,205 +97,410 @@ class SignupActivity : ComponentActivity() {
 @Composable
 fun SignupScreen(){
 
-    var context = LocalContext.current
-    var Name by remember { mutableStateOf("") }
-    var Email by remember { mutableStateOf("") }
-    var Password by remember { mutableStateOf("") }
-    var ConfPassword by remember { mutableStateOf("") }
 
+    var name by remember { mutableStateOf("") }
+    var email by remember { mutableStateOf("") }
+    var phone by remember { mutableStateOf("") }
+    var password by remember { mutableStateOf("") }
+    var confirmPassword by remember { mutableStateOf("") }
 
-    var  UserAuth = Firebase.auth
+    var passwordVisible by remember { mutableStateOf(false) }
+    var confirmPasswordVisible by remember { mutableStateOf(false) }
+    val context = LocalContext.current
+    val auth = Firebase.auth
+    val db = Firebase.firestore
 
-    Box(modifier = Modifier.fillMaxSize()
+    val googleSignInOptions = remember {
+        GoogleSignInOptions.Builder(GoogleSignInOptions.DEFAULT_SIGN_IN)
+            .requestIdToken("807713298208-jp6f9mktbkgvgkjdrhqh25ve7r8g6vq9.apps.googleusercontent.com")
+            .requestEmail()
+            .build()
+    }
+
+    val googleSignInClient = remember {
+        GoogleSignIn.getClient(context,googleSignInOptions)
+    }
+
+    val launcher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+
+        val task = GoogleSignIn.getSignedInAccountFromIntent(result.data)
+        try {
+            val account = task.result
+            val credential = GoogleAuthProvider.getCredential(account.idToken,null)
+            Firebase.auth.signInWithCredential(credential)
+                .addOnCompleteListener { task ->
+                    if (task.isSuccessful){
+                        Toast.makeText(context,"Sign In Successfully", Toast.LENGTH_SHORT).show()
+                        context.startActivity(Intent(context, SigninActivity::class.java))
+                        (context as Activity).finish()
+                    }else{
+                        Toast.makeText(context,"Sign In Failed", Toast.LENGTH_SHORT).show()
+                    }
+                }
+        }catch (e: Exception){
+            Toast.makeText(context,"Sign In Error", Toast.LENGTH_SHORT).show()
+        }
+
+    }
+
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(Color(0xFFF4F8FF))
     ) {
-
         Image(
-            painter = painterResource(R.drawable.backimage3),
+            painter = painterResource(R.drawable.signupimage),
             contentDescription = "",
             contentScale = ContentScale.Crop,
-            modifier = Modifier.fillMaxSize().blur(10.dp).background(colorResource(R.color.white))
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(350.dp)
         )
 
-            Column(
-                modifier = Modifier.fillMaxSize().padding(20.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Center
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState())
+        ) {
+
+            Spacer(modifier = Modifier.height(70.dp))
+
+            Text(
+                text = "Create Your\nAccount",
+                fontSize = 36.sp,
+                fontWeight = FontWeight.ExtraBold,
+                color = Color(0xFF062B5B),
+                modifier = Modifier.padding(start = 24.dp)
+            )
+
+            Spacer(modifier = Modifier.height(10.dp))
+
+            Text(
+                text = "Join Traveller and start\nyour journey with us ✈",
+                fontSize = 18.sp,
+                color = Color.DarkGray,
+                modifier = Modifier.padding(start = 24.dp)
+            )
+
+            Spacer(modifier = Modifier.height(80.dp))
+
+            Card(
+                modifier = Modifier.fillMaxSize(),
+                shape = RoundedCornerShape(
+                    topStart = 35.dp,
+                    topEnd = 35.dp
+                ),
+                colors = CardDefaults.cardColors(
+                    containerColor = Color.White
+                )
             ) {
 
-                Text(
-                    "Sign up",
-                    fontSize = 40.sp,
-                    textAlign = TextAlign.Start,
-                    fontWeight = FontWeight.Bold,
-                    color = colorResource(R.color.black),
-                )
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(24.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
 
-                Spacer(modifier = Modifier.height(30.dp))
+                    Spacer(modifier = Modifier.height(10.dp))
 
+                    OutlinedTextField(
+                        value = name,
+                        onValueChange = { name = it },
+                        modifier = Modifier.fillMaxWidth(),
+                        placeholder = {
+                            Text("Full Name")
+                        },
+                        leadingIcon = {
+                            Icon(Icons.Default.Person, contentDescription = "")
+                        },
+                        shape = RoundedCornerShape(18.dp),
+                        singleLine = true
+                    )
 
-                OutlinedTextField(
-                    value = Email,
-                    onValueChange = { Email = it },
-                    maxLines = 1,
-                    singleLine = true,
-                    textStyle = TextStyle(fontSize = 18.sp),
-                    label = {
-                        Text("Email",
-                            color = colorResource(R.color.black))
-                    },  colors = OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor = colorResource(R.color.black)
-                    ),
-                    modifier = Modifier.fillMaxWidth().padding(4.dp),
-                    shape = RoundedCornerShape(8.dp),
-                )
-                Spacer(modifier = Modifier.height(10.dp))
+                    Spacer(modifier = Modifier.height(15.dp))
 
-                OutlinedTextField(
-                    value = Name,
-                    onValueChange = { Name = it },
-                    maxLines = 1,
-                    singleLine = true,
-                    textStyle = TextStyle(fontSize = 18.sp),
-                    label = {
-                        Text("Name",
-                            color = colorResource(R.color.black))
-                    },  colors = OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor = colorResource(R.color.black)
-                    ),
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(8.dp)
-                )
-                Spacer(modifier = Modifier.height(10.dp))
+                    OutlinedTextField(
+                        value = email,
+                        onValueChange = { email = it },
+                        modifier = Modifier.fillMaxWidth(),
+                        placeholder = {
+                            Text("Email Address")
+                        },
+                        leadingIcon = {
+                            Icon(Icons.Default.Email, contentDescription = "")
+                        },
+                        keyboardOptions = KeyboardOptions(
+                            keyboardType = KeyboardType.Email
+                        ),
+                        shape = RoundedCornerShape(18.dp),
+                        singleLine = true
+                    )
 
-                OutlinedTextField(
-                    value = Password,
-                    onValueChange = { Password = it },
-                    maxLines = 1,
-                    singleLine = true,
-                    textStyle = TextStyle(fontSize = 18.sp),
-                    label = {
-                        Text("Password",
-                            color = colorResource(R.color.black))
-                    },  colors = OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor = colorResource(R.color.black)
-                    ),
-                    visualTransformation = PasswordVisualTransformation(),
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(8.dp)
-                )
-                Spacer(modifier = Modifier.height(10.dp))
+                    Spacer(modifier = Modifier.height(15.dp))
 
-                OutlinedTextField(
-                    value = ConfPassword,
-                    onValueChange = { ConfPassword = it },
-                    maxLines = 1,
-                    singleLine = true,
-                    textStyle = TextStyle(fontSize = 18.sp),
-                    label = {
-                        Text("Conformed Password",
-                            color = colorResource(R.color.black))
-                    },  colors = OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor = colorResource(R.color.black)
-                    ),
-                    visualTransformation = PasswordVisualTransformation(),
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(8.dp)
-                )
-                Spacer(modifier = Modifier.height(10.dp))
-                ElevatedButton(
-                    onClick = {
-                        if (Email.isEmpty()) {
-                            Toast.makeText(context, "Enter Name", Toast.LENGTH_SHORT).show()
-                        } else if (Name.isEmpty()) {
-                            Toast.makeText(context, "Enter Email", Toast.LENGTH_SHORT).show()
-                        } else if (Password.isEmpty()) {
-                            Toast.makeText(context, "Enter Password", Toast.LENGTH_SHORT).show()
-                        } else if (ConfPassword != Password) {
-                            Toast.makeText(context, "Re-Enter Password", Toast.LENGTH_SHORT).show()
-                        } else {
-                            UserAuth.createUserWithEmailAndPassword(Email, Password)
-                                .addOnCompleteListener { task ->
-                                    if (task.isSuccessful) {
-                                        val userId = UserAuth.currentUser?.uid ?: ""
-                                        val db = com.google.firebase.Firebase.firestore
-                                        val userMap = hashMapOf(
-                                            "id" to userId,
-                                            "name" to Name,
-                                            "email" to Email
-                                        )
-                                        db.collection("Users").document(userId).set(userMap)
-                                        
-                                        Toast.makeText(
-                                            context,
-                                            "Sign up Successfully",
-                                            Toast.LENGTH_SHORT
-                                        ).show()
-                                        context.startActivity(Intent(context, SigninActivity::class.java))
-                                    } else {
-                                        Toast.makeText(context, "Sign up failure: ${task.exception?.message}", Toast.LENGTH_SHORT).show()
-                                    }
-                                }.addOnFailureListener {
-                                    Toast.makeText(context, "Error: ${it.message}", Toast.LENGTH_SHORT).show()
+                    OutlinedTextField(
+                        value = phone,
+                        onValueChange = { phone = it },
+                        modifier = Modifier.fillMaxWidth(),
+                        placeholder = {
+                            Text("Phone Number")
+                        },
+                        leadingIcon = {
+                            Icon(Icons.Default.Call, contentDescription = "")
+                        },
+                        keyboardOptions = KeyboardOptions(
+                            keyboardType = KeyboardType.Phone
+                        ),
+                        shape = RoundedCornerShape(18.dp),
+                        singleLine = true
+                    )
+
+                    Spacer(modifier = Modifier.height(15.dp))
+
+                    OutlinedTextField(
+                        value = password,
+                        onValueChange = { password = it },
+                        modifier = Modifier.fillMaxWidth(),
+                        placeholder = {
+                            Text("Password")
+                        },
+                        leadingIcon = {
+                            Icon(Icons.Default.Lock, contentDescription = "")
+                        },
+                        trailingIcon = {
+                            IconButton(
+                                onClick = {
+                                    passwordVisible = !passwordVisible
                                 }
-                        }
-                    },
-                    modifier = Modifier.fillMaxWidth()
-                        .padding(start = 15.dp, end = 15.dp),
-                    shape = RoundedCornerShape(8.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = colorResource(R.color.SkyBlue)
+                            ) {
+                                Icon(
+                                    imageVector =
+                                        if (passwordVisible)
+                                            Icons.Default.Visibility
+                                        else
+                                            Icons.Default.VisibilityOff,
+                                    contentDescription = ""
+                                )
+                            }
+                        },
+                        visualTransformation =
+                            if (passwordVisible)
+                                VisualTransformation.None
+                            else
+                                PasswordVisualTransformation(),
+                        shape = RoundedCornerShape(18.dp),
+                        singleLine = true
                     )
-                ) {
-                    Text("Sign Up")
-                }
-                Spacer(modifier = Modifier.height(15.dp))
 
-                Text("----------or----------",
-                    fontSize = 22.sp)
+                    Spacer(modifier = Modifier.height(15.dp))
 
-                Spacer(modifier = Modifier.height(10.dp))
+                    OutlinedTextField(
+                        value = confirmPassword,
+                        onValueChange = { confirmPassword = it },
+                        modifier = Modifier.fillMaxWidth(),
+                        placeholder = {
+                            Text("Confirm Password")
+                        },
+                        leadingIcon = {
+                            Icon(Icons.Default.Lock, contentDescription = "")
+                        },
+                        trailingIcon = {
+                            IconButton(
+                                onClick = {
+                                    confirmPasswordVisible =
+                                        !confirmPasswordVisible
+                                }
+                            ) {
+                                Icon(
+                                    imageVector =
+                                        if (confirmPasswordVisible)
+                                            Icons.Default.Visibility
+                                        else
+                                            Icons.Default.VisibilityOff,
+                                    contentDescription = ""
+                                )
+                            }
+                        },
+                        visualTransformation =
+                            if (confirmPasswordVisible)
+                                VisualTransformation.None
+                            else
+                                PasswordVisualTransformation(),
+                        shape = RoundedCornerShape(18.dp),
+                        singleLine = true
+                    )
 
-                Row(modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceAround) {
+                    Spacer(modifier = Modifier.height(20.dp))
 
-                    Image(painter = painterResource(R.drawable.google),
-                        contentDescription = "",
-                        modifier = Modifier.size(46.dp))
+                    Button(
+                        onClick = {
+                            if (name.isEmpty()) {
 
-                    Image(painter = painterResource(R.drawable.facebook),
-                        contentDescription = "",
-                        modifier = Modifier.size(46.dp))
+                                Toast.makeText(context, "Enter Name", Toast.LENGTH_SHORT).show()
 
-                    Image(painter = painterResource(R.drawable.twitter),
-                        contentDescription = "",
-                        modifier = Modifier.size(46.dp))
-                }
+                            } else if (email.isEmpty()) {
 
-                Spacer(modifier = Modifier.height(20.dp))
-                Row(
-                    modifier = Modifier.fillMaxWidth().padding(bottom = 20.dp),
-                    horizontalArrangement = Arrangement.Center,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
+                                Toast.makeText(context, "Enter Email", Toast.LENGTH_SHORT).show()
+
+                            } else if (phone.isEmpty()) {
+
+                                Toast.makeText(context, "Enter Phone", Toast.LENGTH_SHORT).show()
+
+                            } else if (password.isEmpty()) {
+
+                                Toast.makeText(context, "Enter Password", Toast.LENGTH_SHORT).show()
+
+                            } else if (confirmPassword.isEmpty()) {
+
+                                Toast.makeText(context, "Confirm Password", Toast.LENGTH_SHORT).show()
+
+                            } else if (password != confirmPassword) {
+
+                                Toast.makeText(context, "Passwords do not match", Toast.LENGTH_SHORT).show()
+
+                            } else {
+
+                                auth.createUserWithEmailAndPassword(email, password)
+                                    .addOnCompleteListener { task ->
+
+                                        if (task.isSuccessful) {
+                                            val entity = UserData(
+                                                id = auth.currentUser?.uid.toString(),
+                                                Name = name,
+                                                Email = email,
+                                                Phone = phone
+                                            )
+                                            db.collection("UserData")
+                                                .document(auth.currentUser?.uid.toString())
+                                                .set(entity)
+                                                .addOnCompleteListener {
+                                                    if (it.isSuccessful) {
+                                                        Toast.makeText(context, "SignUp Successfully", Toast.LENGTH_SHORT).show()
+                                                        context.startActivity(Intent(context, SigninActivity::class.java))
+                                                        (context as Activity).finish()
+                                                    } else {
+                                                        Toast.makeText(
+                                                            context, "Data Failure: ${it.exception?.message}", Toast.LENGTH_SHORT).show()
+                                                    }
+                                                }
+                                        } else {
+                                            Toast.makeText(
+                                                context, task.exception?.message, Toast.LENGTH_SHORT).show()
+                                        }
+                                    }
+                            }
+                        },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(50.dp),
+                        shape = RoundedCornerShape(20.dp),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = Color(0xFF2563FF)
+                        )
+                    ) {
+
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.Center
+                        ) {
+
+                            Text(
+                                text = "Sign Up",
+                                fontSize = 20.sp,
+                                fontWeight = FontWeight.Bold
+                            )
+
+                            Spacer(modifier = Modifier.width(10.dp))
+
+                            Icon(
+                                Icons.Default.ArrowForward,
+                                contentDescription = ""
+                            )
+                        }
+                    }
+
+                    Spacer(modifier = Modifier.height(20.dp))
 
                     Text(
-                        " Already have an account ?  ",
-                        fontSize = 22.sp
-                    )
-                    Text(
-                        "Sign in ",
-                        color = colorResource(R.color.purple_700),
-                        fontWeight = FontWeight.SemiBold,
-                        fontSize = 22.sp,
-                        modifier = Modifier.clickable{
-                        context.startActivity(Intent(context, SigninActivity::class.java))
-                        }
+                        text = "--------Or sign up with--------",
+                        color = Color.Black
                     )
 
+                    Spacer(modifier = Modifier.height(15.dp))
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceEvenly
+                    ) {
+
+                        OutlinedButton(
+                            onClick = {
+                                val signInIntent = googleSignInClient.signInIntent
+                                launcher.launch(signInIntent)
+                            },
+                            shape = RoundedCornerShape(15.dp)
+                        ) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.Center
+                            ) {
+                                Image(
+                                    painter = painterResource(R.drawable.google),
+                                    contentDescription = "",
+                                    contentScale = ContentScale.Crop,
+                                    modifier = Modifier.size(22.dp)
+                                )
+                                Spacer(modifier = Modifier.width(10.dp))
+                                Text("Google")
+                            }
+                        }
+
+                        OutlinedButton(
+                            onClick = { },
+                            shape = RoundedCornerShape(15.dp)
+                        ) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.Center
+                            ) {
+                                Image(
+                                    painter = painterResource(R.drawable.facebook),
+                                    contentDescription = "",
+                                    contentScale = ContentScale.Crop,
+                                    modifier = Modifier.size(22.dp)
+                                )
+                                Spacer(modifier = Modifier.width(10.dp))
+                                Text("Facebook")
+                            }
+                        }
+                    }
+
+                    Spacer(modifier = Modifier.height(15.dp))
+
+                    Row {
+
+                        Text(
+                            text = "Already have an account? ",
+                            color = Color.Black
+                        )
+
+                        Text(
+                            text = "Login",
+                            color = Color(0xFF2563FF),
+                            fontWeight = FontWeight.Bold,
+                            modifier = Modifier.clickable{
+                                context.startActivity(Intent(context, SigninActivity::class.java))
+                            }
+                        )
+                    }
+
+                    Spacer(modifier = Modifier.height(20.dp))
                 }
             }
-
+        }
     }
 
 }

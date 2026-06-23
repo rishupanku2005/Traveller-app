@@ -29,6 +29,7 @@ import com.google.firebase.Firebase
 import com.google.firebase.firestore.firestore
 
 import androidx.navigation.NavController
+import com.abhishek.travlingapp.AllHotels
 import com.abhishek.travlingapp.HotelBooking
 
 @Composable
@@ -188,7 +189,7 @@ fun CityAffordabilityCard(data: CityWithAffordability, onDetailClick: () -> Unit
             
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(
-                    painter = painterResource(R.drawable.home), // Using home icon for hotel
+                    painter = painterResource(R.drawable.home),
                     contentDescription = null,
                     modifier = Modifier.size(16.dp),
                     tint = androidx.compose.ui.graphics.Color.Gray
@@ -223,13 +224,14 @@ fun CityAffordabilityCard(data: CityWithAffordability, onDetailClick: () -> Unit
             
             Button(
                 onClick = {
-                    context.startActivity(Intent(context, HotelBooking::class.java))
+                    context.startActivity(Intent(context, AllHotels::class.java))
                 },
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(12.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = colorResource(R.color.DarkBlue))
             ) {
-                Text("Book This Trip", fontWeight = FontWeight.Bold)
+                Text("Book Hotels", fontWeight = FontWeight.Bold,
+                )
             }
         }
     }
@@ -247,7 +249,7 @@ fun searchAffordableCities(
             .groupBy { it.cityName }
 
         // 2. Get all Approved Hotels
-        db.collection("HotelData").whereEqualTo("isAdminAccept", true).get().addOnSuccessListener { hotelDocs ->
+        db.collection("HotelData").whereEqualTo("adminAccept", true).get().addOnSuccessListener { hotelDocs ->
             val hotels = hotelDocs.mapNotNull { it.toObject(HotelData::class.java) }
             
             val affordableResults = mutableListOf<CityWithAffordability>()

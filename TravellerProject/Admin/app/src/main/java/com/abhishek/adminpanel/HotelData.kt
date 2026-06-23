@@ -10,5 +10,5 @@ data class HotelData(
     var aadharNumber : String? =null,
     var Price : String?= null,
     var city : String? = null,
-    var isAdminAccept : Boolean = false
+    var adminAccept : Boolean = false
 )
